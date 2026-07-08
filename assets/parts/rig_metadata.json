@@ -1,0 +1,33 @@
+{
+  "schema": "paperplane.asset-rig.v2",
+  "description": "Isolated papier-mache parts only; code owns all composition.",
+  "story_seconds": 45.0,
+  "isolated_parts": [
+    "plane",
+    "plane_crumple"
+  ],
+  "plates": [
+    "table_plate",
+    "sky_plate"
+  ],
+  "parts": {
+    "plane": {
+      "path": "plane.png",
+      "transparent": true
+    },
+    "plane_crumple": {
+      "path": "plane_crumple.png",
+      "transparent": true
+    },
+    "table_plate": {
+      "path": "table_plate.png",
+      "transparent": false
+    },
+    "sky_plate": {
+      "path": "sky_plate.png",
+      "transparent": false
+    }
+  },
+  "table_y": 0.74,
+  "base_plane_frac": 0.16
+}

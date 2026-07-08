@@ -1,0 +1,5 @@
+output/frames/
+output/render.log
+output/scratch/
+__pycache__/
+*.pyc

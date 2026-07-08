@@ -1,0 +1,33 @@
+{
+  "status": "pass",
+  "source_of_truth": "code rig geometry + ffprobe, not a model/vision score",
+  "rendered_slice_seconds": [
+    0.0,
+    45.0
+  ],
+  "full_story_seconds": 45.0,
+  "is_full_render": true,
+  "assets": [
+    "isolated part plane: RGBA cutout bbox=(185, 222, 838, 768) transparent_corners=ok",
+    "isolated part plane_crumple: RGBA cutout bbox=(128, 130, 895, 883) transparent_corners=ok",
+    "plate table_plate: full-frame landscape plate (1536, 1024)",
+    "plate sky_plate: full-frame landscape plate (1536, 1024)"
+  ],
+  "timeline": [
+    "timeline: 6 beats totalling 45.0s -> 1080 frames @ 24fps",
+    "attempt_1: crumple physics reaches wad (max crumple=1.00)",
+    "attempt_2: crumple physics reaches wad (max crumple=1.00)",
+    "attempt_3: crumple physics reaches wad (max crumple=1.00)",
+    "reveal: table->sky cross-dissolve completes; swoop peak scale=2.37 (payoff)",
+    "continuity: 1081 sampled frames finite, timeline covers full 45.0s"
+  ],
+  "video": {
+    "width": 768,
+    "height": 432,
+    "fps": 24.0,
+    "duration": 45.0,
+    "frames": 1080,
+    "path": "output/paper_plane.mp4",
+    "sha256": "9f3dbbebff2a2964c7a9b5d6d23bf06008606e24410e5cbd2639e4103be453ca"
+  }
+}
