@@ -33,9 +33,9 @@ scripts/
 
 | time      | beat                                                                    |
 |-----------|-------------------------------------------------------------------------|
-| 0 – 25s   | four failed launches — flutter, stall, nose-dive, crumple to a ball     |
+| 0 – 25s   | five failed launches — ballistic hops with growing flutter, each crumpling to a ball on touchdown |
 | 25 – 33s  | the turn: one more launch fakes a dip, then catches and climbs true     |
-| 33 – 45s  | the camera flies up & over the wall into the open world; the plane swoops |
+| 33 – 45s  | the wall & tabletop dissolve as the camera cranes up, revealing the wide world; the plane swoops across |
 
 ### Rendering
 

@@ -140,18 +140,21 @@ async function build() {
   scene.add(land); world.land = land;
 
   // BACKDROP — the intimate wall. A finite wall that fully occludes the wider
-  // world during the tabletop phase and slides out of frame on the crane-up.
+  // world during the tabletop phase, then DISSOLVES (opacity fade) on the
+  // crane-up so the wide papier-mâché world behind it is revealed with no hard
+  // edges or floating-card seams. Kept large enough to fill frame while opaque.
   const backdrop = new THREE.Mesh(
-    new THREE.PlaneGeometry(46, 15),
-    new THREE.MeshBasicMaterial({ map: texBackdrop, fog: false })
+    new THREE.PlaneGeometry(60, 22),
+    new THREE.MeshBasicMaterial({ map: texBackdrop, fog: false, transparent: true, depthWrite: false })
   );
-  backdrop.position.set(0, 3.4, -11);
+  backdrop.position.set(0, 5.0, -11);
   scene.add(backdrop); world.backdrop = backdrop;
 
-  // GROUND — the tabletop
+  // GROUND — the tabletop. Also dissolves on the reveal so the little table
+  // becomes the wide land beneath the soaring plane.
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(64, 40),
-    new THREE.MeshBasicMaterial({ map: texGround, fog: false })
+    new THREE.MeshBasicMaterial({ map: texGround, fog: false, transparent: true, depthWrite: false })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, 0, -3);
@@ -187,18 +190,18 @@ async function build() {
 // ── camera keyframes ──────────────────────────────────────────────────────────
 // Each: time -> {pos:[x,y,z], look:[x,y,z], fov}. Interpolated with easing.
 // The reveal FLIES UP AND FORWARD, following the plane: the camera rises off the
-// tabletop, crests over the top of the intimate wall, and pushes out into the
-// open — the room drops behind/below and the wide papier-mâché world fills the
-// frame for the swoop. Moving the camera past the wall (rather than just craning)
-// removes it cleanly from view with no floating edges or seams.
+// tabletop and pushes out into the open. In lockstep the intimate wall and then
+// the tabletop DISSOLVE (opacity fade in setFrame), uncovering the wide papier-
+// mâché world (landscape + sky) that sits far behind — a seamless open-up with no
+// floating card edges. The little scene literally becomes the wide land.
 const CAM_KF = [
-  { t: 0.0,  pos: [0.30, 1.25, 7.6], look: [0.35, 1.35, -2],  fov: 41, shake: 1 },
-  { t: 25.0, pos: [0.10, 1.45, 7.4], look: [0.35, 1.55, -2],  fov: 41, shake: 1 },
-  { t: 28.0, pos: [0.00, 2.40, 7.0], look: [0.50, 3.00, -3],  fov: 42, shake: 0.9 },
-  { t: 32.0, pos: [0.20, 5.50, 5.5], look: [1.00, 6.50, -6],  fov: 45, shake: 0.7 },
-  { t: 36.0, pos: [0.50, 9.50, 1.5], look: [1.80, 10.5, -20], fov: 49, shake: 0.5 },
-  { t: 40.0, pos: [1.00, 13.0, -8],  look: [3.00, 12.0, -34], fov: 53, shake: 0.4 },
-  { t: 45.0, pos: [1.60, 14.5, -16], look: [4.50, 12.0, -40], fov: 55, shake: 0.35 },
+  { t: 0.0,  pos: [0.00, 1.32, 7.0], look: [0.00, 1.30, -2],  fov: 39, shake: 1 },
+  { t: 25.0, pos: [0.00, 1.50, 6.9], look: [0.00, 1.42, -2],  fov: 39, shake: 1 },
+  { t: 28.0, pos: [0.00, 2.40, 6.6], look: [0.35, 3.00, -3],  fov: 41, shake: 0.9 },
+  { t: 32.0, pos: [0.25, 5.50, 5.2], look: [1.00, 6.50, -6],  fov: 45, shake: 0.7 },
+  { t: 36.0, pos: [0.60, 9.50, 1.2], look: [1.90, 10.5, -20], fov: 49, shake: 0.5 },
+  { t: 40.0, pos: [1.10, 13.0, -8],  look: [3.10, 12.0, -34], fov: 53, shake: 0.4 },
+  { t: 45.0, pos: [1.70, 14.5, -16], look: [4.60, 12.0, -40], fov: 55, shake: 0.35 },
 ];
 function camAt(t) {
   let a = CAM_KF[0], b = CAM_KF[CAM_KF.length - 1];
@@ -220,46 +223,51 @@ function camAt(t) {
 // Each attempt: plane rests, launches, flutters, stalls, nose-dives, crashes to
 // a crumpled ball, then a quick reset. Variation across the four builds weight.
 const GROUND_Y = 0.32;              // plane rest height on table
+const GRAV = -3.6;                   // gentle, papery gravity
+// Each attempt is a clean ballistic hop with growing flutter, then a crumple at
+// the exact point it touches back down. The action is kept centred (x roughly in
+// [-1.6, 1.8]) so the little plane always reads clearly in frame. Variation in
+// launch power / flutter across the five builds the mounting sequence of fails.
 const ATTEMPTS = [
-  // t0, dur, x0, launchVx, launchVy, apexT (frac), flutterAmp, flutterFreq, crashX, spin
-  { t0: 1.2,  dur: 5.2, x0: -2.4, vx: 1.15, vy: 2.6, flA: 0.10, flF: 7, crashX: 2.9, spin: 5 },
-  { t0: 7.0,  dur: 5.4, x0: -2.6, vx: 0.9,  vy: 3.4, flA: 0.16, flF: 6, crashX: 1.6, spin: -7 },
-  { t0: 13.2, dur: 5.6, x0: -2.5, vx: 1.35, vy: 2.1, flA: 0.22, flF: 9, crashX: 3.4, spin: 8 },
-  { t0: 19.4, dur: 5.4, x0: -2.5, vx: 0.7,  vy: 3.9, flA: 0.28, flF: 5, crashX: 0.4, spin: -10 },
+  // t0, dur, x0, launchVx, launchVy, flutterAmp, flutterFreq, crumple-spin
+  { t0: 1.2,  dur: 4.6, x0: -1.5, vx: 0.85, vy: 2.5, flA: 0.10, flF: 7, spin: 5 },
+  { t0: 6.2,  dur: 4.8, x0: -1.6, vx: 0.65, vy: 3.1, flA: 0.16, flF: 6, spin: -7 },
+  { t0: 11.4, dur: 5.0, x0: -1.5, vx: 1.05, vy: 2.2, flA: 0.22, flF: 9, spin: 8 },
+  { t0: 16.8, dur: 5.2, x0: -1.5, vx: 0.55, vy: 3.6, flA: 0.28, flF: 5, spin: -10 },
+  { t0: 21.8, dur: 3.4, x0: -1.5, vx: 0.80, vy: 2.0, flA: 0.30, flF: 8, spin: 6 },
 ];
 
-// evaluate a single attempt; returns {mode:'plane'|'ball'|'rest', x,y,z,rot,scaleX, ballY}
+// evaluate a single attempt; returns {mode:'plane'|'ball', x,y,z,rot,scaleX}
 function attemptState(at, t) {
   const τ = t - at.t0;
-  const restEnd = 0.7;                       // little settle/aim before launch
-  const flightDur = at.dur * 0.62;           // portion that is airborne
-  const g = -3.6;
+  const restEnd = 0.55;                      // little settle / anticipation tilt
   if (τ < restEnd) {
-    // resting on the table, tiny anticipation tilt
     const a = seg(τ, restEnd - 0.3, restEnd);
-    return { mode: 'plane', x: at.x0, y: GROUND_Y, z: 3, rot: -0.15 * a, scaleX: 1 };
+    return { mode: 'plane', x: at.x0, y: GROUND_Y, z: 3, rot: -0.18 * a, scaleX: 1 };
   }
   const ft = τ - restEnd;
-  if (ft <= flightDur) {
-    const vx = at.vx, vy = at.vy;
+  const vx = at.vx, vy = at.vy;
+  const tImpact = 2 * vy / -GRAV;            // when the ballistic arc returns to the table
+  if (ft < tImpact) {
+    const prog = seg(ft, 0, tImpact);
     let x = at.x0 + vx * ft;
-    let y = GROUND_Y + vy * ft + 0.5 * g * ft * ft;
+    let y = GROUND_Y + vy * ft + 0.5 * GRAV * ft * ft;
     // flutter: unstable paper — wobble grows over the flight
-    const fl = at.flA * Math.sin(at.flF * ft) * (0.4 + 0.6 * seg(ft, 0, flightDur));
-    y += fl;
-    // velocity for pitch
-    const vyNow = vy + g * ft;
-    let rot = Math.atan2(vyNow, vx) * 0.8 + at.flA * Math.sin(at.flF * ft) * 1.2;
-    // as it stalls (vy small/neg near apex end) nose drops harder
-    if (vyNow < 0) rot -= seg(-vyNow, 0, 3) * 0.6;
-    if (y < GROUND_Y) y = GROUND_Y;
-    return { mode: 'plane', x, y, z: 3, rot, scaleX: 1, airborne: true, vyNow };
+    const wobble = at.flA * Math.sin(at.flF * ft) * (0.3 + 0.7 * prog);
+    y = Math.max(GROUND_Y, y + wobble);
+    // pitch tracks the flight vector — nose up on the climb, tipping over as it
+    // stalls — but CLAMPED so the paper never goes fully vertical or stabs the
+    // table on the way down.
+    const vyNow = vy + GRAV * ft;
+    let rot = clamp(Math.atan2(vyNow, Math.max(vx, 0.7)) * 0.7, -0.85, 0.7);
+    rot += at.flA * Math.sin(at.flF * ft) * 0.9;
+    return { mode: 'plane', x, y, z: 3, rot, scaleX: 1, airborne: true };
   }
-  // crashed → crumpled ball, small bounce then settle
-  const ct = ft - flightDur;
-  const settle = seg(ct, 0, at.dur - flightDur - 0.7);
-  const bounce = Math.abs(Math.sin(ct * 6)) * Math.exp(-ct * 3) * 0.35;
-  return { mode: 'ball', x: at.crashX, y: 0.28 + bounce, z: 3, rot: at.spin * 0.05 * Math.exp(-ct * 2) };
+  // touched down → crumples into a ball at the impact point; tiny bounce, settle
+  const crashX = at.x0 + vx * tImpact;
+  const ct = ft - tImpact;
+  const bounce = Math.abs(Math.sin(ct * 7)) * Math.exp(-ct * 3.5) * 0.28;
+  return { mode: 'ball', x: crashX, y: 0.26 + bounce, z: 3, rot: at.spin * 0.05 * Math.exp(-ct * 2) };
 }
 
 // ── the catch + climb (25 → 33.5s) ────────────────────────────────────────────
@@ -267,20 +275,20 @@ function attemptState(at, t) {
 function climbState(t) {
   const τ = t - 25.2;
   const rest = 0.6;
-  if (τ < rest) return { x: -2.4, y: GROUND_Y, z: 2, rot: -0.15 * seg(τ, rest - 0.3, rest), scaleX: 1, mode: 'plane' };
+  if (τ < rest) return { x: -1.5, y: GROUND_Y, z: 2, rot: -0.15 * seg(τ, rest - 0.3, rest), scaleX: 1, mode: 'plane' };
   const ft = τ - rest;                                       // 0 .. ~7.7
   // phase 1 (0-1.5s): launch + one last worrying dip (fake-out, like the fails)
   // phase 2 (1.5s+): it CATCHES — levels, wobble damps, climbs true and steady.
   let x, y, rot;
   const DIP = 1.5;
   if (ft < DIP) {
-    x = -2.4 + 1.4 * ft;
+    x = -1.5 + 1.4 * ft;
     y = GROUND_Y + 2.5 * ft - 1.8 * ft * ft;                // rises then sinks
     const vy = 2.5 - 3.6 * ft;
     rot = clamp(Math.atan2(vy, 1.4) * 0.6, -0.5, 0.6) + 0.05 * Math.sin(11 * ft);
   } else {
     const c = ft - DIP;                                      // 0 ..
-    const x0 = -2.4 + 1.4 * DIP;
+    const x0 = -1.5 + 1.4 * DIP;
     const y0 = GROUND_Y + 2.5 * DIP - 1.8 * DIP * DIP;
     const climb = easeInOut(seg(c, 0, 6.2));
     x = x0 + climb * 3.9;                                    // drifts gently right, stays framed
@@ -302,7 +310,7 @@ function swoopState(t) {
   const baseY = lerp(8.5, 14, pUp);           // soars up into the open sky
   const sweep = easeInOut(seg(τ, 1.5, 11));   // 0..1 lateral sweep across the world
   const arc = Math.sin(clamp(sweep, 0, 1) * Math.PI); // 0..1..0 gentle dip
-  const x = lerp(3.6, 13, sweep);             // sweeps across the wide frame (continuous w/ climb end)
+  const x = lerp(4.5, 13, sweep);             // sweeps across the wide frame (continuous w/ climb end)
   const y = baseY - arc * 3 + Math.sin(τ * 0.7) * 0.25;  // gentle swoop, stays high
   const z = lerp(-5, -28, easeInOut(seg(τ, 0, 10)));  // recedes into the world
   const sc = lerp(1, 1.7, easeIn(seg(τ, 2, 11)));     // grows so it stays readable at distance
@@ -323,6 +331,14 @@ function setFrame(t) {
   camera.lookAt(c.look[0], c.look[1] + sy * 0.5, c.look[2]);
   camera.fov = c.fov + Math.sin(t * 0.5) * 0.15 * sh;
   camera.updateProjectionMatrix();
+
+  // THE DISSOLVE — as the camera cranes up out of the intimate scene, the wall
+  // and then the tabletop fade away, so the wide papier-mâché world (landscape +
+  // sky, always present far behind) is uncovered smoothly with no hard edges.
+  world.backdrop.material.opacity = 1 - smooth(seg(t, 28.5, 32.0));
+  world.backdrop.visible = world.backdrop.material.opacity > 0.02;
+  world.ground.material.opacity = 1 - smooth(seg(t, 30.5, 34.5));
+  world.ground.visible = world.ground.material.opacity > 0.02;
 
   let st;
   if (t < 25.2) {
